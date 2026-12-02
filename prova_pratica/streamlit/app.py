@@ -14,7 +14,8 @@ from pymongo import MongoClient
 from pymongo.errors import OperationFailure
 
 st.set_page_config(
-    page_title="CVM Analytics — Fundos (Bloco 4)",
+    page_title="CVM Fundos — Analytics",
+    page_icon="favicon.png",
     layout="wide",
     initial_sidebar_state="expanded",
 )

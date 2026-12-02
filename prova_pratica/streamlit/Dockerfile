@@ -9,6 +9,7 @@ RUN pip install --no-cache-dir \
     plotly
 
 COPY .streamlit /app/.streamlit
+COPY favicon.png .
 COPY app.py .
 
 EXPOSE 8501
