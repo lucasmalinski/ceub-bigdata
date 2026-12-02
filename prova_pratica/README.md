@@ -1,5 +1,11 @@
 # Pipeline Lakehouse CVM — Carteiras de Fundos de Investimento
 
+![Status](https://img.shields.io/badge/status-online-16A34A?style=flat-square)
+![Pipeline](https://img.shields.io/badge/pipeline-6%2F6%20tasks%20%7C%20~68s-0F766E?style=flat-square)
+![Data Quality](https://img.shields.io/badge/cadastro%20CVM-99.8%25%20match-0F766E?style=flat-square)
+![Delta Lake](https://img.shields.io/badge/Delta%20Lake-3.2.1%20ACID-1E3A5F?style=flat-square)
+![Cloud](https://img.shields.io/badge/cloud-Azure%20%2B%20Cloudflare%20Zero%20Trust-0A0A0A?style=flat-square)
+
 Pipeline automatizado de engenharia de dados para coletar, enriquecer, processar e disponibilizar carteiras de fundos de investimento da **CVM** (*CDA — Bloco 4* + *Cadastro CVM*), usando arquitetura **Medalhão (Bronze, Silver e Gold)** com **MinIO + Delta Lake**, **Kafka**, **Spark**, **MongoDB**, **Airflow**, **Grafana** e **Streamlit**.
 
 ---
