@@ -1,0 +1,26 @@
+services:
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: cvm-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/cvm_pipeline_observability.json
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    networks:
+      - mybridge
+
+networks:
+  mybridge:
+    external: true
+    name: mybridge
+
+volumes:
+  grafana-data:

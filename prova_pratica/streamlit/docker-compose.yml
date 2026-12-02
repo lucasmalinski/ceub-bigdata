@@ -1,0 +1,24 @@
+services:
+  streamlit:
+    build:
+      context: .
+    container_name: cvm-streamlit
+    restart: unless-stopped
+    env_file:
+      - ../spark/.env
+    environment:
+      MONGO_HOST: cvm-mongo
+      MONGO_PORT: "27017"
+      MONGO_DB: cvm
+    volumes:
+      - ./app.py:/app/app.py:ro
+      - ./.streamlit:/app/.streamlit:ro
+    ports:
+      - "8501:8501"
+    networks:
+      - mybridge
+
+networks:
+  mybridge:
+    external: true
+    name: mybridge

@@ -1,0 +1,8 @@
+FROM grafana/grafana:11.2.0
+
+ENV GF_USERS_ALLOW_SIGN_UP=false \
+    GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/cvm_pipeline_observability.json
+
+COPY provisioning/dashboards /etc/grafana/provisioning/dashboards
+COPY provisioning/datasources/datasources.azure.yml /etc/grafana/provisioning/datasources/datasources.yml
+COPY dashboards /var/lib/grafana/dashboards

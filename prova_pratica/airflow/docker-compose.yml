@@ -1,0 +1,97 @@
+x-airflow-common: &airflow-common
+  build:
+    context: .
+  env_file:
+    - ../spark/.env
+  environment:
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-postgres/airflow
+    AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+    AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:-ZmDfcTF7_60GrrY167zsiPd67pEvs0aGOv2oasOM1Pg=}
+    PYTHONPATH: /opt/airflow/pipeline
+    MINIO_ENDPOINT: http://minio:9000
+    MINIO_REGION: us-east-1
+    KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9093
+    MONGO_HOST: cvm-mongo
+    MONGO_PORT: "27017"
+    MONGO_DB: cvm
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - airflow-logs:/opt/airflow/logs
+    - ./plugins:/opt/airflow/plugins
+    - ../minio:/opt/airflow/pipeline/cvm_minio:ro
+    - ../kafka:/opt/airflow/pipeline/cvm_kafka:ro
+    - ../spark/jobs:/opt/airflow/pipeline/cvm_spark:ro
+    - ../mongodb:/opt/airflow/pipeline/cvm_mongo:ro
+  networks:
+    - airflow-net
+    - mybridge
+
+services:
+  airflow-postgres:
+    image: postgres:15
+    container_name: airflow-postgres
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - airflow-net
+      - mybridge
+
+  airflow-init:
+    <<: *airflow-common
+    container_name: airflow-init
+    depends_on:
+      airflow-postgres:
+        condition: service_healthy
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        set -e
+        airflow db migrate
+        airflow users create \
+          --username admin \
+          --password admin \
+          --firstname Admin \
+          --lastname User \
+          --role Admin \
+          --email admin@example.com || true
+
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: airflow-webserver
+    restart: unless-stopped
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    ports:
+      - "8080:8080"
+    command: airflow webserver
+
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: airflow-scheduler
+    restart: unless-stopped
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    command: airflow scheduler
+
+networks:
+  airflow-net:
+  mybridge:
+    external: true
+    name: mybridge
+
+volumes:
+  airflow-postgres-data:
+  airflow-logs:

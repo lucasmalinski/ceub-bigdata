@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pipeline CVM — Big Data CEUB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAFAFA;
+      --ink: #0A0A0A;
+      --muted: #737373;
+      --faint: #A3A3A3;
+      --line: rgba(0, 0, 0, 0.12);
+      --cred: #DC2626;
+      --ok: #16A34A;
+      --down: #DC2626;
+      --pending: #D4D4D4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      width: 100%;
+      max-width: 560px;
+    }
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 0.45rem;
+    }
+    .sub {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 1.6rem;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin-bottom: 1.5rem;
+    }
+    .block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+      margin-bottom: 1.45rem;
+    }
+    .block:last-child { margin-bottom: 0; }
+    .cat {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--faint);
+      margin-bottom: 0.15rem;
+      padding-left: 1.05rem;
+    }
+    a.row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1.25rem;
+      text-decoration: none;
+      color: var(--ink);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.88rem;
+      padding: 0.12rem 0;
+    }
+    a.row:hover .label { text-decoration: underline; text-underline-offset: 4px; }
+    .left {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      white-space: nowrap;
+    }
+    .right {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: right;
+    }
+    .cred {
+      color: var(--cred);
+      font-weight: 500;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pending);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.down { background: var(--down); }
+    .dot.none { background: transparent; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Pipeline CVM</h1>
+    <p class="sub">Big Data CEUB &middot; Lucas Patriota &middot; Prof. Klayton Castro</p>
+    <hr />
+
+    <div class="block">
+      <div class="cat">documentação</div>
+      <a class="row" href="/readme">
+        <span class="left"><span class="dot none"></span><span class="label">readme</span></span>
+        <span class="right">arquitetura e resultados</span>
+      </a>
+    </div>
+
+    <div class="block">
+      <div class="cat">análise e observabilidade</div>
+      <a class="row" href="https://fundos.lucasmalinski.dev">
+        <span class="left"><span class="dot" data-svc="streamlit" title="Verificando..."></span><span class="label">fundos</span></span>
+        <span class="right">dashboard analítico (streamlit)</span>
+      </a>
+      <a class="row" href="https://grafana.lucasmalinski.dev">
+        <span class="left"><span class="dot" data-svc="grafana" title="Verificando..."></span><span class="label">grafana</span></span>
+        <span class="right">observabilidade</span>
+      </a>
+    </div>
+
+    <div class="block">
+      <div class="cat">orquestração e infraestrutura</div>
+      <a class="row" href="https://airflow.lucasmalinski.dev">
+        <span class="left"><span class="dot" data-svc="airflow" title="Verificando..."></span><span class="label">airflow</span></span>
+        <span class="right">orquestração da dag</span>
+      </a>
+      <a class="row" href="https://minio.lucasmalinski.dev">
+        <span class="left"><span class="dot" data-svc="minio" title="Verificando..."></span><span class="label">minio</span></span>
+        <span class="right">data lake s3</span>
+      </a>
+      <a class="row" href="https://kafka.lucasmalinski.dev">
+        <span class="left"><span class="dot" data-svc="kafka" title="Verificando..."></span><span class="label">kafka</span></span>
+        <span class="right">tópico cvm_blc_4</span>
+      </a>
+      <a class="row" href="https://mongo.lucasmalinski.dev">
+        <span class="left"><span class="dot" data-svc="mongo" title="Verificando..."></span><span class="label">mongo</span></span>
+        <span class="right">coleções gold</span>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    async function checkHealth() {
+      try {
+        const res = await fetch("/api/status", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        document.querySelectorAll(".dot[data-svc]").forEach((el) => {
+          const ok = Boolean(data[el.dataset.svc]);
+          el.classList.remove("ok", "down");
+          el.classList.add(ok ? "ok" : "down");
+          el.title = ok ? "Online" : "Offline / iniciando";
+        });
+      } catch (_) {}
+    }
+    checkHealth();
+    setInterval(checkHealth, 30000);
+  </script>
+</body>
+</html>

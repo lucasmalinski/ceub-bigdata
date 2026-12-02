@@ -1,0 +1,51 @@
+services:
+  cvm-mongo:
+    image: mongo:7
+    container_name: cvm-mongo
+    hostname: cvm-mongo
+    restart: unless-stopped
+    env_file:
+      - ../spark/.env
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASS}
+    ports:
+      - "27017:27017"
+    volumes:
+      - cvm-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok' | grep 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - mybridge
+
+  cvm-mongo-express:
+    image: mongo-express:latest
+    container_name: cvm-mongo-express
+    restart: unless-stopped
+    env_file:
+      - ../spark/.env
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: ${MONGO_USER}
+      ME_CONFIG_MONGODB_ADMINPASSWORD: ${MONGO_PASS}
+      ME_CONFIG_MONGODB_SERVER: cvm-mongo
+      ME_CONFIG_MONGODB_PORT: 27017
+      ME_CONFIG_BASICAUTH_USERNAME: ${MONGO_USER}
+      ME_CONFIG_BASICAUTH_PASSWORD: ${MONGO_PASS}
+    ports:
+      - "8081:8081"
+    depends_on:
+      cvm-mongo:
+        condition: service_healthy
+    networks:
+      - mybridge
+
+networks:
+  mybridge:
+    external: true
+    name: mybridge
+
+volumes:
+  cvm-mongo-data:

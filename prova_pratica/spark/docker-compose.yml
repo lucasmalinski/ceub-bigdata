@@ -1,0 +1,30 @@
+version: '3.3'
+
+services:
+  spark:
+    build:
+      context: .
+    ports:
+      - "8889:8888"  # IDE Jupyter (Alterando para 8889)
+      - "4040:4040"  # Spark UI    (Após inicialização via IDE ou script)
+      - "7077:7077"  # Spark API   (Acesso Externo)
+    env_file:
+      - .env         # Credenciais (MINIO_*, MONGO_*), fora do git e do zip
+    volumes:
+      - ./notebooks:/home/jovyan/work
+      - ./data:/home/jovyan/data
+      - ./config:/home/jovyan/.jupyter
+      - ./mc-config:/home/jovyan/.mc   # Aliases do MinIO Client (mc)
+
+    networks:
+      - mybridge     # Nome da rede.
+
+networks:
+  mybridge:          # Nome da rede indicada no serviço.
+    external:        # Indica que a rede é externa e já foi criada anteriormente.
+      name: mybridge # Nome da rede externa que será usada.
+
+volumes:
+  notebooks:
+  data:
+  config:

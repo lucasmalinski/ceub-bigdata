@@ -112,16 +112,23 @@ mongodb/datasets/inep/MICRODADOS_ED_SUP_IES_2022.CSV
 # Labs: configs locais, dados e binarios
 jupyter/config/
 spark/config/
+prova_pratica/spark/config
 spark/mc-config/
+prova_pratica/spark/mc-config
 minio/minio-data/
+prova_pratica/minio/minio-data
 minio/minio-backup/
+prova_pratica/minio/minio-backup
 spark/mc
+prova_pratica/spark/mc
 .ipynb_checkpoints/
 
 # Datasets gerados nas praticas (grandes, reproduziveis)
 mongodb/datasets/sampledata.archive
 mongodb/datasets/raw/
 spark/data/raw/
+prova_pratica/spark/data/raw
 
 # Anotacoes pessoais
 TODO.md
+SERVICES.md

@@ -1,0 +1,290 @@
+{
+  "uid": "cvm-observability",
+  "title": "Pipeline CVM (BLC_4) — Observabilidade do Airflow",
+  "tags": ["cvm", "airflow", "delta", "mongodb", "av3"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "10s",
+  "time": { "from": "now-7d", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "1. Indicadores Gerais do Pipeline",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 1 }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Total de Execuções",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "airflow-postgres" },
+      "gridPos": { "x": 0, "y": 1, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) AS total FROM dag_run WHERE dag_id LIKE '%cvm%';"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "options": { "colorMode": "value", "graphMode": "none" }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Taxa de Sucesso",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "airflow-postgres" },
+      "gridPos": { "x": 4, "y": 1, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE state = 'success') / NULLIF(COUNT(*), 0), 1) AS taxa_sucesso FROM dag_run WHERE dag_id LIKE '%cvm%';"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 50 },
+              { "color": "green", "value": 80 }
+            ]
+          }
+        }
+      },
+      "options": { "colorMode": "background", "graphMode": "none" }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Execuções com Sucesso",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "airflow-postgres" },
+      "gridPos": { "x": 8, "y": 1, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) AS sucesso FROM dag_run WHERE dag_id LIKE '%cvm%' AND state = 'success';"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        }
+      },
+      "options": { "colorMode": "value", "graphMode": "none" }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Execuções com Falha",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "airflow-postgres" },
+      "gridPos": { "x": 12, "y": 1, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) AS falhas FROM dag_run WHERE dag_id LIKE '%cvm%' AND state = 'failed';"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        }
+      },
+      "options": { "colorMode": "value", "graphMode": "none" }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Duração Média do Pipeline",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "airflow-postgres" },
+      "gridPos": { "x": 16, "y": 1, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(AVG(EXTRACT(EPOCH FROM (end_date - start_date)))::numeric, 1) AS duracao_media FROM dag_run WHERE dag_id LIKE '%cvm%' AND state = 'success' AND end_date IS NOT NULL;"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "options": { "colorMode": "value", "graphMode": "none" }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Tarefas Concluídas",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "airflow-postgres" },
+      "gridPos": { "x": 20, "y": 1, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) AS tarefas_ok FROM task_instance WHERE dag_id LIKE '%cvm%' AND state = 'success';"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "options": { "colorMode": "value", "graphMode": "none" }
+    },
+    {
+      "id": 10,
+      "type": "row",
+      "title": "2. Desempenho por Etapa do Pipeline",
+      "gridPos": { "x": 0, "y": 5, "w": 24, "h": 1 }
+    },
+    {
+      "id": 11,
+      "type": "barchart",
+      "title": "Duração Média e Máxima por Etapa (s)",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "airflow-postgres" },
+      "gridPos": { "x": 0, "y": 6, "w": 14, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT task_id AS etapa, ROUND(AVG(duration)::numeric, 2) AS media_seg, ROUND(MAX(duration)::numeric, 2) AS max_seg FROM task_instance WHERE dag_id LIKE '%cvm%' AND duration IS NOT NULL GROUP BY task_id ORDER BY media_seg DESC;"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "options": { "orientation": "horizontal", "showValue": "always" }
+    },
+    {
+      "id": 12,
+      "type": "piechart",
+      "title": "Distribuição de Status das Tarefas",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "airflow-postgres" },
+      "gridPos": { "x": 14, "y": 6, "w": 10, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COALESCE(state, 'pendente') AS status, COUNT(*) AS quantidade FROM task_instance WHERE dag_id LIKE '%cvm%' GROUP BY state ORDER BY quantidade DESC;"
+        }
+      ],
+      "fieldConfig": {
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "success" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "failed" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "upstream_failed" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }]
+          }
+        ]
+      },
+      "options": {
+        "pieType": "donut",
+        "reduceOptions": { "values": true, "calcs": [], "fields": "" },
+        "legend": { "displayMode": "table", "placement": "right", "values": ["value", "percent"] }
+      }
+    },
+    {
+      "id": 20,
+      "type": "row",
+      "title": "3. Histórico de Execuções e Auditoria",
+      "gridPos": { "x": 0, "y": 14, "w": 24, "h": 1 }
+    },
+    {
+      "id": 21,
+      "type": "table",
+      "title": "Execuções Recentes da DAG",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "airflow-postgres" },
+      "gridPos": { "x": 0, "y": 15, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT dag_id, run_id, state AS status, start_date AS inicio, end_date AS fim, ROUND(EXTRACT(EPOCH FROM (COALESCE(end_date, NOW()) - start_date))::numeric, 1) AS duracao_seg FROM dag_run WHERE dag_id LIKE '%cvm%' ORDER BY start_date DESC LIMIT 15;"
+        }
+      ],
+      "fieldConfig": {
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "status" },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "success": { "color": "green", "text": "SUCESSO" },
+                      "failed": { "color": "red", "text": "FALHA" },
+                      "running": { "color": "blue", "text": "EXECUTANDO" }
+                    }
+                  }
+                ]
+              },
+              { "id": "custom.cellOptions", "value": { "type": "color-background" } }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 22,
+      "type": "table",
+      "title": "Auditoria das Últimas Tarefas",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "airflow-postgres" },
+      "gridPos": { "x": 12, "y": 15, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT run_id, task_id AS etapa, state AS status, try_number AS tentativa, ROUND(duration::numeric, 2) AS duracao_seg FROM task_instance WHERE dag_id LIKE '%cvm%' ORDER BY start_date DESC NULLS LAST LIMIT 25;"
+        }
+      ],
+      "fieldConfig": {
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "status" },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "success": { "color": "green", "text": "SUCESSO" },
+                      "failed": { "color": "red", "text": "FALHA" },
+                      "running": { "color": "blue", "text": "EXECUTANDO" },
+                      "upstream_failed": { "color": "orange", "text": "FALHA ANTERIOR" }
+                    }
+                  }
+                ]
+              },
+              { "id": "custom.cellOptions", "value": { "type": "color-background" } }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
