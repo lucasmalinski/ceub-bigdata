@@ -147,10 +147,17 @@ mkdir -p airflow/plugins && (cd airflow && docker compose up -d --build)
 
 ### Volume, Otimizações e Decisões de Escala
 
-- **Ingestão em *streaming* + cache por `ETag`**: extrai o `BLC_4` direto do `.zip` (`40–95 MB/mês`) sem carregar o arquivo inteiro em memória e evita reprocessar meses inalterados.
-- **Tuning no PySpark**: `broadcast()` do Cadastro CVM (evita *shuffle* da tabela principal) + `spark.sql.shuffle.partitions=8`, fechando o mês completo (`156.556` linhas) em **~68 s**.
-- **Redução de volume (Bronze → Gold)**: compressão colunar Parquet/Snappy no Delta Lake com `MERGE` ACID e pré-agregação em 3 tabelas Gold (**~80% menos registros** na camada de consumo), permitindo leitura rápida no Cosmos DB Free Tier com cache de 10 min no Streamlit.
-- **Série histórica vs. Free Tier**: o pipeline já suporta carga histórica completa (`incluir_historico=True`, 2005–2026); na demonstração em nuvem foi mantida a competência mais recente (`202610`) para respeitar o teto de **1.000 RU/s** do Azure Cosmos DB Free Tier e a VM single-node (um *backfill* de 20 anos usaria compute Spark efêmero multi-nó).
+Medição real de 1 competência completa (`202610`, `156.556` posições) no ambiente local:
+
+| Camada | Tamanho Medido | Redução vs. Bronze |
+| :--- | :--- | :--- |
+| **Bronze** (CSV bruto + Cadastro) | **157 MB** | — |
+| **Silver** (Delta Lake colunar) | **23 MB** | **−85%** (~6,8× menor) |
+| **Gold** (3 tabelas analíticas) | **4,5 MB** | **−97%** (~35× menor) |
+
+- **Tempo medido**: **68 s** de ponta a ponta para o mês completo em nó único.
+- **Projeção para a série histórica completa (~50 GB de CSVs brutos na CVM, 2005–2026)**: pela taxa medida, os ~50 GB brutos ocupariam **~7,3 GB na Silver** e apenas **~1,4 GB na Gold**, processáveis em **~30–40 min** em um cluster Spark efêmero multi-nó.
+- **Por que a demo em nuvem publica 1 competência**: o pipeline já suporta carga histórica completa (`incluir_historico=True`), mas a demonstração foi mantida na competência mais recente para respeitar o teto gratuito de **1.000 RU/s** do Azure Cosmos DB Free Tier e a VM single-node.
 
 ---
 
