@@ -143,7 +143,14 @@ mkdir -p airflow/plugins && (cd airflow && docker compose up -d --build)
 - **Gold Delta + MongoDB (`cvm.*`)**: 3 coleções analíticas enriquecidas — **`gold_carteira_fundos`** (**3.435 fundos**), **`gold_ranking_ativos`** (**27.025 registros**) e **`gold_alocacao_mercado`** (**765 segmentos**), todas indexadas e idempotentes.
 - **Notebook executado**: [spark/notebooks/validacao_lakehouse_cvm.ipynb](spark/notebooks/validacao_lakehouse_cvm.ipynb) comprovando consultas Delta Lake, *Time Travel* e agregações no MongoDB.
 - **Grafana (`http://localhost:3000`)**: monitoramento das execuções conectado direto ao banco do Airflow.
-- **Streamlit (`http://localhost:8501`)**: dashboard interativo com filtros por Classe CVM (*Ações/Multimercado*), Público-alvo (*Público Geral PF*), Gestora e exclusão de bancões/masters/previdência.
+- **Streamlit (`http://localhost:8501`)**: dashboard interativo com filtros por Classe CVM (*Ações/Multimercado*), Público-alvo, Gestora e exclusão de bancões/exclusivos/previdência.
+
+### Volume, Otimizações e Decisões de Escala
+
+- **Ingestão em *streaming* + cache por `ETag`**: extrai o `BLC_4` direto do `.zip` (`40–95 MB/mês`) sem carregar o arquivo inteiro em memória e evita reprocessar meses inalterados.
+- **Tuning no PySpark**: `broadcast()` do Cadastro CVM (evita *shuffle* da tabela principal) + `spark.sql.shuffle.partitions=8`, fechando o mês completo (`156.556` linhas) em **~68 s**.
+- **Redução de volume (Bronze → Gold)**: compressão colunar Parquet/Snappy no Delta Lake com `MERGE` ACID e pré-agregação em 3 tabelas Gold (**~80% menos registros** na camada de consumo), permitindo leitura rápida no Cosmos DB Free Tier com cache de 10 min no Streamlit.
+- **Série histórica vs. Free Tier**: o pipeline já suporta carga histórica completa (`incluir_historico=True`, 2005–2026); na demonstração em nuvem foi mantida a competência mais recente (`202610`) para respeitar o teto de **1.000 RU/s** do Azure Cosmos DB Free Tier e a VM single-node (um *backfill* de 20 anos usaria compute Spark efêmero multi-nó).
 
 ---
 
