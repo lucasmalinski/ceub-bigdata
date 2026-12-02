@@ -58,6 +58,15 @@ Todas gravadas em **Delta Lake** (`cvm-gold/cda/`) com `MERGE` ACID e sincroniza
 2. **`gold_carteira_fundos`**: raio-X por fundo — tamanho da carteira, diversificação, alocação `% Ações / % Debêntures / % Derivativos`, concentração na maior posição (*Top-1*) e exposição a **emissor ligado** (governança CVM).
 3. **`gold_alocacao_mercado`**: visão macro por classe de aplicação, tipo de ativo e tipo de negociação com participação de mercado (`share_mercado_pct`).
 
+### Recorte Analítico — Gestoras Independentes (Cadastro CVM)
+
+Para separar o comportamento de **gestoras independentes de mercado** (como Legacy, SPX, Gávea, Perfin, Artesanal, Dynamo, Atmos, Kinea, Kapitalo e Ibiuna) do ruído de varejo bancário e fundos fechados, o pipeline enriquece o `BLC_4` com o Cadastro CVM (`registro_fundo_classe.zip`, Resolução 175) e aplica por padrão no painel:
+
+- **Classes**: **Ações** e **Multimercado** (com opção de incluir Renda Fixa/Cambial).
+- **Exclusões padrão**: bancos de varejo e DTVMs, fundos exclusivos (`exclusivo = S`), previdência e FMP-FGTS.
+- **Por que fundos *Master* (`Profissional` / `Qualificado`) ficam incluídos**: na estrutura *Master-Feeder* brasileira, o fundo de varejo (*FIC/Feeder*, `Público Geral`) compra apenas cotas do fundo *Master* (registradas no Bloco 2); é o fundo **Master** que detém diretamente as ações, BDRs e debêntures no **Bloco 4**. Mantê-los no recorte padrão permite enxergar a carteira real das gestoras independentes.
+- **Categoria de ativo**: seletor simplificado no painel (**Ações & BDRs** como padrão, além de **Debêntures**, **Derivativos** e **Todos**).
+
 ---
 
 ## 5. Estrutura das Pastas
