@@ -124,6 +124,33 @@ def _normalize_doc(row: dict, key_fields: tuple[str, ...]) -> dict:
     return clean
 
 
+def _sync_docs_to_cosmos(col_name: str, docs: list[dict], db_name: str) -> None:
+    """Sincroniza opcionalmente os documentos Gold no Azure Cosmos DB (quando COSMOS_MONGO_URI está definido)."""
+    import time
+    from pymongo.errors import BulkWriteError, OperationFailure
+
+    cosmos_uri = os.environ.get("COSMOS_MONGO_URI")
+    if not cosmos_uri or not docs:
+        return
+
+    c = MongoClient(cosmos_uri, retryWrites=False, serverSelectionTimeoutMS=10000)
+    try:
+        col = c[db_name][col_name]
+        for start in range(0, len(docs), 50):
+            ops = [UpdateOne({"_id": d["_id"]}, {"$set": d}, upsert=True) for d in docs[start : start + 50]]
+            for attempt in range(15):
+                try:
+                    col.bulk_write(ops, ordered=False)
+                    break
+                except (BulkWriteError, OperationFailure) as exc:
+                    if getattr(exc, "code", None) == 16500 or "16500" in str(exc) or "429" in str(exc):
+                        time.sleep(0.5 * min(attempt + 1, 6))
+                    else:
+                        raise
+    finally:
+        c.close()
+
+
 def load_gold_delta_to_mongo(
     gold_base_uri: str = DEFAULT_GOLD_BASE_URI,
     db_name: str | None = None,
@@ -156,11 +183,10 @@ def load_gold_delta_to_mongo(
             matched = 0
             for start in range(0, len(rows), batch_size):
                 batch = rows[start : start + batch_size]
-                ops = []
-                for row in batch:
-                    doc = _normalize_doc(row, cfg["key_fields"])
-                    ops.append(UpdateOne({"_id": doc["_id"]}, {"$set": doc}, upsert=True))
+                docs = [_normalize_doc(row, cfg["key_fields"]) for row in batch]
+                ops = [UpdateOne({"_id": doc["_id"]}, {"$set": doc}, upsert=True) for doc in docs]
                 res = collection.bulk_write(ops, ordered=False)
+                _sync_docs_to_cosmos(col_name, docs, db_name)
                 upserted += res.upserted_count
                 modified += res.modified_count
                 matched += res.matched_count
