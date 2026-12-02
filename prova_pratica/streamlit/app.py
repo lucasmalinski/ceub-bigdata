@@ -241,8 +241,12 @@ def apply_segment_filters(
         out = out[out["classe_cvm"].isin(classes_sel)]
     if publicos_sel:
         out = out[out["publico_alvo"].isin(publicos_sel)]
-    if excluir_bancoes and "eh_bancao" in out.columns:
-        out = out[~out["eh_bancao"].fillna(False)]
+    if excluir_bancoes:
+        if "eh_bancao" in out.columns:
+            out = out[~out["eh_bancao"].fillna(False)]
+        if "gestor" in out.columns:
+            pat_bancos = r"BANCO|BTG PACTUAL|GOLDMAN SACHS|SICREDI|DAYCOVAL|MERCANTIL|DISTRIBUIDORA|DTVM|CORRETORA"
+            out = out[~out["gestor"].fillna("").str.upper().str.contains(pat_bancos, regex=True)]
     if excluir_exclusivos and "exclusivo" in out.columns:
         out = out[out["exclusivo"] != "S"]
     if excluir_prev_fmp:
@@ -287,7 +291,7 @@ classes_disp = sorted(df_fundos_raw["classe_cvm"].dropna().unique().tolist()) if
 default_classes = [c for c in ["Ações", "Multimercado"] if c in classes_disp] or classes_disp
 
 publicos_disp = sorted(df_fundos_raw["publico_alvo"].dropna().unique().tolist()) if "publico_alvo" in df_fundos_raw.columns else []
-default_publicos = ["Público Geral"] if "Público Geral" in publicos_disp else publicos_disp
+default_publicos = [p for p in ["Público Geral", "Qualificado", "Profissional"] if p in publicos_disp] or publicos_disp
 
 with st.sidebar:
     st.divider()
@@ -295,13 +299,13 @@ with st.sidebar:
     classes_sel = st.multiselect("Classe CVM", classes_disp, default=default_classes)
     publicos_sel = st.multiselect("Público-alvo", publicos_disp, default=default_publicos)
 
-    excluir_bancoes = st.checkbox("Excluir bancos de varejo (bancões)", value=True)
+    excluir_bancoes = st.checkbox("Excluir bancos e DTVMs", value=True)
     excluir_exclusivos = st.checkbox("Excluir fundos exclusivos", value=True)
     excluir_prev_fmp = st.checkbox("Excluir previdência e FMP-FGTS", value=True)
     excluir_masters = st.checkbox(
         "Excluir fundos Master",
-        value=True,
-        help="Em gestoras independentes, fundos FIC de varejo aplicam em cotas de um Master que detém as ações no Bloco 4. Desmarque se quiser ver também os Masters das gestoras.",
+        value=False,
+        help="Gestoras independentes (Verde, SPX, Gávea, Dynamo, Kinea, Legacy, Alaska...) operam em estrutura Master-Feeder: as ações ficam no fundo Master (BLC_4), enquanto o fundo de varejo só compra cotas do Master (BLC_2).",
     )
 
     st.divider()
