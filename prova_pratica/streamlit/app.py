@@ -230,7 +230,6 @@ def apply_segment_filters(
     excluir_bancoes: bool,
     excluir_exclusivos: bool,
     excluir_prev_fmp: bool,
-    excluir_masters: bool,
 ) -> pd.DataFrame:
     """Aplica os filtros cadastrais da CVM consistentemente em qualquer tabela Gold."""
     if df.empty or "classe_cvm" not in df.columns:
@@ -254,8 +253,6 @@ def apply_segment_filters(
             out = out[~out["eh_previdencia"].fillna(False)]
         if "eh_fmp_fgts" in out.columns:
             out = out[~out["eh_fmp_fgts"].fillna(False)]
-    if excluir_masters and "eh_master" in out.columns:
-        out = out[~out["eh_master"].fillna(False)]
     return out
 
 
@@ -302,11 +299,6 @@ with st.sidebar:
     excluir_bancoes = st.checkbox("Excluir bancos e DTVMs", value=True)
     excluir_exclusivos = st.checkbox("Excluir fundos exclusivos", value=True)
     excluir_prev_fmp = st.checkbox("Excluir previdência e FMP-FGTS", value=True)
-    excluir_masters = st.checkbox(
-        "Excluir fundos Master",
-        value=False,
-        help="Gestoras independentes (Verde, SPX, Gávea, Dynamo, Kinea, Legacy, Alaska...) operam em estrutura Master-Feeder: as ações ficam no fundo Master (BLC_4), enquanto o fundo de varejo só compra cotas do Master (BLC_2).",
-    )
 
     st.divider()
     st.markdown('<div class="page-kicker">Exibição</div>', unsafe_allow_html=True)
@@ -319,13 +311,13 @@ with st.sidebar:
 
 # Aplica os filtros de segmento nas 3 tabelas Gold
 df_fundos = apply_segment_filters(
-    df_fundos_raw, classes_sel, publicos_sel, excluir_bancoes, excluir_exclusivos, excluir_prev_fmp, excluir_masters
+    df_fundos_raw, classes_sel, publicos_sel, excluir_bancoes, excluir_exclusivos, excluir_prev_fmp
 )
 df_ativos_seg = apply_segment_filters(
-    df_ativos_raw, classes_sel, publicos_sel, excluir_bancoes, excluir_exclusivos, excluir_prev_fmp, excluir_masters
+    df_ativos_raw, classes_sel, publicos_sel, excluir_bancoes, excluir_exclusivos, excluir_prev_fmp
 )
 df_aloc_seg = apply_segment_filters(
-    df_aloc_raw, classes_sel, publicos_sel, excluir_bancoes, excluir_exclusivos, excluir_prev_fmp, excluir_masters
+    df_aloc_raw, classes_sel, publicos_sel, excluir_bancoes, excluir_exclusivos, excluir_prev_fmp
 )
 
 # Reagrega Gold 1 (ativos) e Gold 3 (alocação) sobre os segmentos filtrados
@@ -421,14 +413,19 @@ with aba_ativos:
         if apenas_codificados:
             df_a = df_a[df_a["cd_ativo"] != "NAO_CODIFICADO"]
 
-        tipos_disp = sorted(df_a["tp_ativo"].dropna().unique().tolist())
-        tipos_sel = st.multiselect(
-            "Tipo de ativo",
-            tipos_disp,
-            default=tipos_disp[:5] if len(tipos_disp) > 5 else tipos_disp,
+        cat_ativo = st.radio(
+            "Categoria de ativo",
+            ["Ações & BDRs", "Debêntures", "Derivativos", "Todos"],
+            index=0,
+            horizontal=True,
         )
-        if tipos_sel:
-            df_a = df_a[df_a["tp_ativo"].isin(tipos_sel)]
+        tp_upper = df_a["tp_ativo"].fillna("").str.upper()
+        if cat_ativo == "Ações & BDRs":
+            df_a = df_a[tp_upper.str.contains(r"AÇÃO|ACAO|BDR|CERTIFICADO DE DEPÓSITO|CERTIFICADO DE DEPOSITO", regex=True)]
+        elif cat_ativo == "Debêntures":
+            df_a = df_a[tp_upper.str.contains(r"DEBÊNTURE|DEBENTURE", regex=True)]
+        elif cat_ativo == "Derivativos":
+            df_a = df_a[tp_upper.str.contains(r"OPÇÃO|OPCAO|FUTURO", regex=True)]
 
         c1, c2 = st.columns(2)
         with c1:

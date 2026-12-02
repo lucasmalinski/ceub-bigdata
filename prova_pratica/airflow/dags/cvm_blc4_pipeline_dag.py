@@ -34,7 +34,7 @@ def _ingerir_cvm_para_minio(**context) -> list[str]:
     params = context["params"]
     return run_ingestion(
         bucket=params["bucket_bronze"],
-        target_block=params["bloco"],
+        target_block="BLC_4",
         months=params["competencias"] or None,
         include_hist=params["incluir_historico"],
         force=params["forcar_download"],
@@ -99,12 +99,6 @@ with DAG(
     catchup=False,
     tags=[],
     params={
-        "bloco": Param(
-            "BLC_4",
-            type="string",
-            title="Bloco CVM CDA",
-            description="Bloco de ativos a extrair dos arquivos ZIP da CVM (ex.: BLC_4).",
-        ),
         "competencias": Param(
             ["202610"],
             type="array",
