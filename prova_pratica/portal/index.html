@@ -46,18 +46,42 @@
       font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 0.8rem;
       color: var(--muted);
-      margin-bottom: 1.6rem;
+      margin-bottom: 1.5rem;
     }
     hr {
       border: 0;
       border-top: 1px solid var(--line);
       margin-bottom: 1.5rem;
     }
+    a.hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      text-decoration: none;
+      background: #0A0A0A;
+      color: #FAFAFA;
+      border-radius: 6px;
+      padding: 0.85rem 1.05rem;
+      margin-bottom: 1.65rem;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      transition: opacity 0.12s ease;
+    }
+    a.hero:hover { opacity: 0.9; }
+    .hero-title {
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .hero-right {
+      font-size: 0.76rem;
+      color: #A3A3A3;
+      white-space: nowrap;
+    }
     .block {
       display: flex;
       flex-direction: column;
       gap: 0.48rem;
-      margin-bottom: 1.45rem;
+      margin-bottom: 1.4rem;
     }
     .block:last-child { margin-bottom: 0; }
     .cat {
@@ -115,6 +139,14 @@
     <p class="sub">Big Data CEUB &middot; Lucas Patriota &middot; Prof. Klayton Castro</p>
     <hr />
 
+    <a class="hero" href="https://fundos.lucasmalinski.dev">
+      <span class="left">
+        <span class="dot" data-svc="streamlit" title="Verificando..."></span>
+        <span class="hero-title">fundos.lucasmalinski.dev</span>
+      </span>
+      <span class="hero-right">camada gold &middot; painel &rarr;</span>
+    </a>
+
     <div class="block">
       <div class="cat">documentação</div>
       <a class="row" href="/readme">
@@ -128,14 +160,10 @@
     </div>
 
     <div class="block">
-      <div class="cat">análise e observabilidade</div>
-      <a class="row" href="https://fundos.lucasmalinski.dev">
-        <span class="left"><span class="dot" data-svc="streamlit" title="Verificando..."></span><span class="label">fundos</span></span>
-        <span class="right">dashboard analítico (streamlit)</span>
-      </a>
+      <div class="cat">observabilidade</div>
       <a class="row" href="https://grafana.lucasmalinski.dev">
         <span class="left"><span class="dot" data-svc="grafana" title="Verificando..."></span><span class="label">grafana</span></span>
-        <span class="right">observabilidade</span>
+        <span class="right">métricas e execuções do airflow</span>
       </a>
     </div>
 
